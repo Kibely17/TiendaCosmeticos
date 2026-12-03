@@ -16,17 +16,28 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 });
 
 builder.Services.AddTransient<MarcaRepository>();
+builder.Services.AddTransient<CategoriaRepository>();
 builder.Services.AddTransient<ProductoRepository>();
 
 builder.Services.AddTransient<GenericRepository<Cliente>>();
-builder.Services.AddTransient<GenericRepository<Venta>>();
+builder.Services.AddTransient<VentaRepository>();
 
 builder.Services.AddTransient<UnitOfWork>();
 
 builder.Services.AddTransient<MarcaService>();
+builder.Services.AddTransient<CategoriaService>();
 builder.Services.AddTransient<ProductoService>();
 builder.Services.AddTransient<ClienteService>();
 builder.Services.AddTransient<VentaService>();
+
+// El frontend (React) corre en otro puerto y necesita permiso para llamar al API.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins(builder.Configuration.GetSection("Frontend:Origins").Get<string[]>() ?? new[] { "http://localhost:5173" })
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
 
 var app = builder.Build();
 
@@ -37,6 +48,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("Frontend");
 app.UseAuthorization();
 app.MapControllers();
 

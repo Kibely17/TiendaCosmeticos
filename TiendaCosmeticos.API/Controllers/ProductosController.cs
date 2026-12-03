@@ -15,11 +15,18 @@ namespace TiendaCosmeticos.API.Controllers
             _productoService = productoService;
         }
 
+        // GET api/productos                 -> todos
+        // GET api/productos?buscar=labial    -> filtra por nombre o marca
+        // GET api/productos?categoriaId=2    -> filtra por categoria
         [HttpGet]
-        public IActionResult GetAll()
+        public IActionResult GetAll([FromQuery] string? buscar, [FromQuery] int? categoriaId)
         {
-            var response = _productoService.GetAllProductos();
-            return response.Success ? Ok(response.Data) : BadRequest(response.Message);
+            var response = categoriaId.HasValue
+                ? _productoService.GetAllProductos(categoriaId.Value)
+                : _productoService.GetAllProductos(buscar ?? string.Empty);
+
+            if (response.Success) return Ok(response.Data);
+            return response.StatusCode == 404 ? NotFound(response.Message) : BadRequest(response.Message);
         }
 
         [HttpGet("{id}")]

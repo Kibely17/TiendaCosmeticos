@@ -35,17 +35,10 @@ namespace TiendaCosmeticos.Application.Services
             if (error != null)
                 return ApiResponse<ClienteDTO>.ErrorResponse(error);
 
-            if (_unitOfWork.Clientes.GetAll().Any(c => c.Cedula == request.Cedula))
+            if (_unitOfWork.Clientes.Exists(c => c.Cedula == request.Cedula))
                 return ApiResponse<ClienteDTO>.ErrorResponse("Ya existe un cliente con esa cedula.");
 
-            var nuevo = new Cliente
-            {
-                Nombre = request.Nombre,
-                Apellido = request.Apellido,
-                Cedula = request.Cedula,
-                Telefono = request.Telefono,
-                Correo = request.Correo
-            };
+            var nuevo = new Cliente(request.Nombre, request.Apellido, request.Cedula, request.Telefono, request.Correo);
 
             _unitOfWork.Clientes.Create(nuevo);
             _unitOfWork.Complete();

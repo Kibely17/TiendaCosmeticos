@@ -11,5 +11,11 @@ namespace TiendaCosmeticos.Application.Dtos
         public int Stock { get; set; }
 
         public int MarcaId { get; set; }
+
+        public string? MarcaNombre { get; set; }
+
+        public int CategoriaId { get; set; }
+
+        public string? CategoriaNombre { get; set; }
     }
 }

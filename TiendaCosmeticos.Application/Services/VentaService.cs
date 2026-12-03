@@ -16,13 +16,13 @@ namespace TiendaCosmeticos.Application.Services
 
         public ApiResponse<IEnumerable<VentaDTO>> GetAllVentas()
         {
-            var ventas = _unitOfWork.Ventas.GetAll().Select(Mapear);
+            var ventas = _unitOfWork.Ventas.GetAllVentasConDetalle().Select(Mapear);
             return ApiResponse<IEnumerable<VentaDTO>>.SuccessResponse(ventas);
         }
 
         public ApiResponse<VentaDTO> GetVentaById(int id)
         {
-            var venta = _unitOfWork.Ventas.GetById(id);
+            var venta = _unitOfWork.Ventas.GetVentaConDetalle(id);
             if (venta == null)
                 return ApiResponse<VentaDTO>.ErrorResponse("Venta no encontrada.", 404);
 
@@ -41,19 +41,10 @@ namespace TiendaCosmeticos.Application.Services
             if (producto == null)
                 return ApiResponse<VentaDTO>.ErrorResponse("El producto indicado no existe.");
 
-            if (producto.Stock < request.Cantidad)
+            if (!producto.TieneStock(request.Cantidad))
                 return ApiResponse<VentaDTO>.ErrorResponse($"Stock insuficiente. Disponible: {producto.Stock}.");
 
-            var venta = new Venta
-            {
-                ClienteId = request.ClienteId,
-                ProductoId = request.ProductoId,
-                Cantidad = request.Cantidad,
-                PrecioUnitario = producto.Precio,
-                Total = producto.Precio * request.Cantidad,
-                Fecha = DateTime.Now
-            };
-
+            var venta = new Venta(request.ClienteId, producto, request.Cantidad);
             producto.Stock -= request.Cantidad;
 
             _unitOfWork.BeginTransaction();
@@ -70,7 +61,8 @@ namespace TiendaCosmeticos.Application.Services
                 return ApiResponse<VentaDTO>.ErrorResponse("No se pudo registrar la venta.", 500);
             }
 
-            return ApiResponse<VentaDTO>.SuccessResponse(Mapear(venta), "Venta registrada.", 201);
+            var registrada = _unitOfWork.Ventas.GetVentaConDetalle(venta.Id)!;
+            return ApiResponse<VentaDTO>.SuccessResponse(Mapear(registrada), "Venta registrada.", 201);
         }
 
         public ApiResponse<bool> UpdateVenta(int id, UpdateVentaDTO request)
@@ -82,10 +74,17 @@ namespace TiendaCosmeticos.Application.Services
             if (request.Cantidad <= 0)
                 return ApiResponse<bool>.ErrorResponse("La cantidad debe ser mayor que cero.");
 
-            venta.Cantidad = request.Cantidad;
-            venta.Total = venta.PrecioUnitario * request.Cantidad;
+            var producto = _unitOfWork.Productos.GetById(venta.ProductoId)!;
+            var diferencia = request.Cantidad - venta.Cantidad;
+
+            if (diferencia > 0 && !producto.TieneStock(diferencia))
+                return ApiResponse<bool>.ErrorResponse($"Stock insuficiente. Disponible: {producto.Stock}.");
+
+            producto.Stock -= diferencia;
+            venta.CalcularTotal(request.Cantidad);
 
             _unitOfWork.Ventas.Update(venta);
+            _unitOfWork.Productos.Update(producto);
             _unitOfWork.Complete();
 
             return ApiResponse<bool>.SuccessResponse(true, "Venta actualizada.");
@@ -97,6 +96,14 @@ namespace TiendaCosmeticos.Application.Services
             if (venta == null)
                 return ApiResponse<bool>.ErrorResponse("Venta no encontrada.", 404);
 
+            // Al anular la venta, las unidades vuelven al inventario.
+            var producto = _unitOfWork.Productos.GetById(venta.ProductoId);
+            if (producto != null)
+            {
+                producto.Stock += venta.Cantidad;
+                _unitOfWork.Productos.Update(producto);
+            }
+
             _unitOfWork.Ventas.Delete(venta);
             _unitOfWork.Complete();
 
@@ -107,7 +114,9 @@ namespace TiendaCosmeticos.Application.Services
         {
             Id = v.Id,
             ClienteId = v.ClienteId,
+            ClienteNombre = v.Cliente?.NombreCompleto,
             ProductoId = v.ProductoId,
+            ProductoNombre = v.Producto?.Nombre,
             Cantidad = v.Cantidad,
             PrecioUnitario = v.PrecioUnitario,
             Total = v.Total,
