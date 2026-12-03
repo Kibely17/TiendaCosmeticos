@@ -12,12 +12,14 @@ namespace TiendaCosmeticos.Infrastructure.Repositories
         public UnitOfWork(
             ApplicationDbContext context,
             MarcaRepository marcas,
+            CategoriaRepository categorias,
             ProductoRepository productos,
             GenericRepository<Cliente> clientes,
-            GenericRepository<Venta> ventas)
+            VentaRepository ventas)
         {
             _context = context;
             Marcas = marcas;
+            Categorias = categorias;
             Productos = productos;
             Clientes = clientes;
             Ventas = ventas;
@@ -25,11 +27,13 @@ namespace TiendaCosmeticos.Infrastructure.Repositories
 
         public MarcaRepository Marcas { get; }
 
+        public CategoriaRepository Categorias { get; }
+
         public ProductoRepository Productos { get; }
 
         public GenericRepository<Cliente> Clientes { get; }
 
-        public GenericRepository<Venta> Ventas { get; }
+        public VentaRepository Ventas { get; }
 
         public void Complete()
         {

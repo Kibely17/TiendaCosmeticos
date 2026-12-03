@@ -22,6 +22,65 @@ namespace TiendaCosmeticos.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("TiendaCosmeticos.Domain.Entities.Categoria", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Detalle")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("Updated")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Categorias");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Detalle = "Bases, labiales, sombras y mascaras",
+                            Nombre = "Maquillaje"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Detalle = "Limpiadores, cremas y protectores solares",
+                            Nombre = "Cuidado de la piel"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Detalle = "Shampoo, acondicionadores y tratamientos",
+                            Nombre = "Cuidado del cabello"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Detalle = "Perfumes y colonias",
+                            Nombre = "Fragancias"
+                        });
+                });
+
             modelBuilder.Entity("TiendaCosmeticos.Domain.Entities.Cliente", b =>
                 {
                     b.Property<int>("Id")
@@ -60,6 +119,27 @@ namespace TiendaCosmeticos.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Clientes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Apellido = "Perez",
+                            Cedula = "001-1234567-8",
+                            Correo = "maria.perez@correo.com",
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Nombre = "Maria",
+                            Telefono = "809-555-0101"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Apellido = "Rodriguez",
+                            Cedula = "402-7654321-0",
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Nombre = "Carla",
+                            Telefono = "829-555-0144"
+                        });
                 });
 
             modelBuilder.Entity("TiendaCosmeticos.Domain.Entities.Marca", b =>
@@ -86,6 +166,36 @@ namespace TiendaCosmeticos.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Marcas");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Nombre = "Maybelline",
+                            Pais = "Estados Unidos"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Nombre = "L'Oreal Paris",
+                            Pais = "Francia"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Nombre = "Nivea",
+                            Pais = "Alemania"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Nombre = "CeraVe",
+                            Pais = "Estados Unidos"
+                        });
                 });
 
             modelBuilder.Entity("TiendaCosmeticos.Domain.Entities.Producto", b =>
@@ -95,6 +205,9 @@ namespace TiendaCosmeticos.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CategoriaId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("Created")
                         .HasColumnType("datetime2");
@@ -117,9 +230,83 @@ namespace TiendaCosmeticos.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CategoriaId");
+
                     b.HasIndex("MarcaId");
 
                     b.ToTable("Productos");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CategoriaId = 1,
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            MarcaId = 1,
+                            Nombre = "Mascara Lash Sensational",
+                            Precio = 650m,
+                            Stock = 24
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CategoriaId = 1,
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            MarcaId = 1,
+                            Nombre = "Base Fit Me Matte",
+                            Precio = 780m,
+                            Stock = 18
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CategoriaId = 1,
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            MarcaId = 2,
+                            Nombre = "Labial Color Riche",
+                            Precio = 690m,
+                            Stock = 30
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CategoriaId = 3,
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            MarcaId = 2,
+                            Nombre = "Shampoo Elvive Reparacion Total",
+                            Precio = 420m,
+                            Stock = 40
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CategoriaId = 2,
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            MarcaId = 3,
+                            Nombre = "Crema Nivea Soft 200 ml",
+                            Precio = 395m,
+                            Stock = 35
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CategoriaId = 2,
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            MarcaId = 4,
+                            Nombre = "Limpiador Hidratante 236 ml",
+                            Precio = 1150m,
+                            Stock = 12
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CategoriaId = 2,
+                            Created = new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            MarcaId = 4,
+                            Nombre = "Locion Hidratante 473 ml",
+                            Precio = 1450m,
+                            Stock = 4
+                        });
                 });
 
             modelBuilder.Entity("TiendaCosmeticos.Domain.Entities.Venta", b =>
@@ -165,11 +352,19 @@ namespace TiendaCosmeticos.Infrastructure.Migrations
 
             modelBuilder.Entity("TiendaCosmeticos.Domain.Entities.Producto", b =>
                 {
+                    b.HasOne("TiendaCosmeticos.Domain.Entities.Categoria", "Categoria")
+                        .WithMany("Productos")
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("TiendaCosmeticos.Domain.Entities.Marca", "Marca")
                         .WithMany("Productos")
                         .HasForeignKey("MarcaId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Categoria");
 
                     b.Navigation("Marca");
                 });
@@ -191,6 +386,11 @@ namespace TiendaCosmeticos.Infrastructure.Migrations
                     b.Navigation("Cliente");
 
                     b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("TiendaCosmeticos.Domain.Entities.Categoria", b =>
+                {
+                    b.Navigation("Productos");
                 });
 
             modelBuilder.Entity("TiendaCosmeticos.Domain.Entities.Cliente", b =>

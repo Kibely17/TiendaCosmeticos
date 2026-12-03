@@ -11,6 +11,7 @@ namespace TiendaCosmeticos.Infrastructure.Context
         }
 
         public DbSet<Marca> Marcas { get; set; } = null!;
+        public DbSet<Categoria> Categorias { get; set; } = null!;
         public DbSet<Producto> Productos { get; set; } = null!;
         public DbSet<Cliente> Clientes { get; set; } = null!;
         public DbSet<Venta> Ventas { get; set; } = null!;
@@ -23,6 +24,12 @@ namespace TiendaCosmeticos.Infrastructure.Context
                 .HasOne(p => p.Marca)
                 .WithMany(m => m.Productos)
                 .HasForeignKey(p => p.MarcaId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Producto>()
+                .HasOne(p => p.Categoria)
+                .WithMany(c => c.Productos)
+                .HasForeignKey(p => p.CategoriaId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Venta>()
@@ -40,6 +47,12 @@ namespace TiendaCosmeticos.Infrastructure.Context
             modelBuilder.Entity<Cliente>()
                 .HasIndex(c => c.Cedula)
                 .IsUnique();
+
+            modelBuilder.Entity<Categoria>()
+                .HasIndex(c => c.Nombre)
+                .IsUnique();
+
+            DatosIniciales.Sembrar(modelBuilder);
         }
     }
 }

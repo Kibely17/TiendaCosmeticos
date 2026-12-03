@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using TiendaCosmeticos.Domain.Core;
 using TiendaCosmeticos.Infrastructure.Context;
@@ -18,9 +19,20 @@ namespace TiendaCosmeticos.Infrastructure.Repositories
             return _context.Set<T>().ToList();
         }
 
+        // Sobrecarga de GetAll: misma operacion, pero filtrando.
+        public IEnumerable<T> GetAll(Expression<Func<T, bool>> filtro)
+        {
+            return _context.Set<T>().Where(filtro).ToList();
+        }
+
         public T? GetById(int id)
         {
             return _context.Set<T>().FirstOrDefault(e => e.Id == id);
+        }
+
+        public bool Exists(Expression<Func<T, bool>> condicion)
+        {
+            return _context.Set<T>().Any(condicion);
         }
 
         public void Create(T entity)
